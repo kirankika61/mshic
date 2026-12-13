@@ -12,7 +12,18 @@ async function redis(command){
 function valid(records){
  return Array.isArray(records)&&records.length===seed.length&&records.every((r,i)=>r&&r.id===seed[i].id&&['supported','other'].includes(r.group)&&typeof r.demo==='boolean'&&Object.entries(r).every(([k,v])=>allowed.has(k)&&(k==='demo'||typeof v==='string'))&&(!r.logo||/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(r.logo))&&fields.every(([k,,type])=>type!=='url'||!r[k]||/^https?:\/\//i.test(r[k])))
 }
-async function read(){if(!configured())return {version:0,records:seed};const raw=await redis(['GET',storeKey]);return raw?JSON.parse(raw):{version:0,records:seed}}
+const documentLogos=require('./document-logos.json');
+async function read(){
+ const raw=configured()?await redis(['GET',storeKey]):null;
+ const directory=raw?JSON.parse(raw):{version:0,records:seed};
+ if(!directory.documentLogosApplied){
+  directory.records=directory.records.map(record=>{
+   const logo=documentLogos[record.id];
+   return logo&&!record.logo?{...record,logo}:record;
+  });
+ }
+ return directory;
+}
 async function authenticate(req,res){
  const user=process.env.ADMIN_USERNAME,password=process.env.ADMIN_PASSWORD;
  if(!user||!password||!configured()){res.status(503).send('Admin setup required: configure the admin credentials and Upstash Redis, then redeploy.');return false}

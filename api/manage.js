@@ -8,7 +8,7 @@ module.exports=async(req,res)=>{
  if(req.method!=='POST')return res.status(405).end();
  if(req.headers.origin!=='https://'+req.headers.host||req.headers['x-genesis-edit']!=='1'||!(req.headers['content-type']||'').startsWith('application/json'))return res.status(403).end();
  const body=req.body;if(!body||!Number.isSafeInteger(body.version)||body.version<0||!valid(body.records))return res.status(400).json({error:'Invalid directory data.'});
- const version=body.version+1,serialized=JSON.stringify({version,records:body.records});
+ const version=body.version+1,serialized=JSON.stringify({version,documentLogosApplied:true,records:body.records});
  if(Buffer.byteLength(serialized)>3500000)return res.status(413).json({error:'Directory exceeds 3.5 MB. Reduce the size of uploaded logos.'});
  const saved=await redis(['EVAL',compareAndSet,1,storeKey,body.version,serialized]);
  if(!saved)return res.status(409).json({error:'Another save changed this directory. Download your backup, then reload before retrying.'});
