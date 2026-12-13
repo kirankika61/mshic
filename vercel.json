@@ -1,0 +1,15 @@
+{
+  "framework": null,
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/api/manage"
+    }
+  ],
+  "functions": {
+    "api/manage.js": {
+      "includeFiles": "server/admin.html"
+    }
+  }
+}
