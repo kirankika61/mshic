@@ -18,8 +18,8 @@ function load(){return structuredClone(seed)}
 function validate(data){if(!Array.isArray(data)||data.length!==67)throw Error('Expected 67 startup records.');const keys=new Set(groups.flatMap(g=>g.fields.map(f=>f[0])).concat(['id','demo','group','logo','BB']));data.forEach((x,i)=>{if(!x||x.id!==seed[i].id||!['supported','other'].includes(x.group)||typeof x.demo!=='boolean'||Object.keys(x).some(k=>!keys.has(k)||k!=='demo'&&typeof x[k]!=='string'))throw Error('Invalid startup record '+(i+1));if(x.logo&&!/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(x.logo))throw Error('Invalid logo');for(const [k,,type] of groups.flatMap(g=>g.fields)){if(type==='url'&&x[k]&&!/^https?:\/\//i.test(x[k]))throw Error('Please use an http or https address.')}})}
 let records=load(),index=0,dirty=false,draftLogo='',logoBusy=false;
 const option=(v,t)=>new Option(t,v);
-function sentenceCase(value){return String(value||'').trim().toLowerCase().replace(/\p{L}/u,letter=>letter.toUpperCase())}
-function label(x){return sentenceCase(x.F||x.E||'Startup '+x.id)}
+function titleCase(value){return String(value||'').trim().toLowerCase().replace(/(^|[^\p{L}\p{M}\p{N}'’])(\p{L})/gu,(_,prefix,letter)=>prefix+letter.toUpperCase())}
+function label(x){return titleCase(x.F||x.E||'Startup '+x.id)}
 function selectOptions(){const s=$('#pick');s.replaceChildren(...records.map((x,i)=>option(i,x.id+' · '+label(x))));s.value=index}
 function msg(t){$('#status').textContent=t}
 function mark(){dirty=true;msg('Unsaved changes')}

@@ -17,8 +17,8 @@ const response=await fetch('/api/directory',{cache:'no-store'});
 if(!response.ok)throw Error('Unavailable');
 const data=await response.json();document.getElementById('records').textContent=JSON.stringify(data.records);
 const $=s=>document.querySelector(s),home=$('#home'),profile=$('#profile'),cards=$('#cards'),query=$('#query'),viewer=$('#viewer');
-function sentenceCase(value){return String(value||'').trim().toLowerCase().replace(/\p{L}/u,letter=>letter.toUpperCase())}
-const entries=JSON.parse(document.getElementById('records').textContent).map(x=>({...x,E:sentenceCase(x.E),name:sentenceCase(x.F||x.E||'Startup '+x.id)}));
+function titleCase(value){return String(value||'').trim().toLowerCase().replace(/(^|[^\p{L}\p{M}\p{N}'’])(\p{L})/gu,(_,prefix,letter)=>prefix+letter.toUpperCase())}
+const entries=JSON.parse(document.getElementById('records').textContent).map(x=>({...x,E:titleCase(x.E),name:titleCase(x.F||x.E||'Startup '+x.id)}));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 function imageTag(v){return /^data:image\/(png|webp|jpeg);base64,[a-z0-9+/=]+$/i.test(v||'')?'<img src="'+v+'" alt="">':''}
 function safeLink(v,t){try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)?'<a href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(t)+'</a>':''}catch{return ''}}
