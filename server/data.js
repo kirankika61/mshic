@@ -22,6 +22,9 @@ async function read(){
    return logo&&!record.logo?{...record,logo}:record;
   });
  }
+ if(!directory.profileTagResetApplied){
+  directory.records=directory.records.map(record=>({...record,showTag:false}));
+ }
  return directory;
 }
 async function authenticate(req,res){
