@@ -1,9 +1,10 @@
 const fs=require('node:fs'),path=require('node:path');
-const {valid,redis,authenticate,storeKey,compareAndSet}=require('../server/data');
+const {read,valid,redis,authenticate,storeKey,compareAndSet}=require('../server/data');
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');
  try{
  if(!await authenticate(req,res))return;
+ if(req.method==='GET'&&req.query?.records==='1')return res.json(await read());
  if(req.method==='GET'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.send(fs.readFileSync(path.join(process.cwd(),'server/admin.html'),'utf8'))}
  if(req.method!=='POST')return res.status(405).end();
  if(req.headers.origin!=='https://'+req.headers.host||req.headers['x-genesis-edit']!=='1'||!(req.headers['content-type']||'').startsWith('application/json'))return res.status(403).end();
