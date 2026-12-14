@@ -1,7 +1,7 @@
 const {createHash,timingSafeEqual}=require('node:crypto');
 const seed=require('../server/seed.json');
 const fields=require('../server/schema.json').flatMap(g=>g.fields);
-const allowed=new Set([...fields.map(f=>f[0]),'id','demo','group','logo']);
+const allowed=new Set([...fields.map(f=>f[0]),'id','demo','group','logo','showTag','tagLabel']);
 const namespace='genesis:'+ (process.env.VERCEL_ENV||'development')+':';
 const storeKey=namespace+'directory:v1';
 function configured(){return !!((process.env.KV_REST_API_URL||process.env.UPSTASH_REDIS_REST_URL)&&(process.env.KV_REST_API_TOKEN||process.env.UPSTASH_REDIS_REST_TOKEN))}
@@ -10,7 +10,7 @@ async function redis(command){
  if(!response.ok)throw Error('Storage unavailable');const body=await response.json();if(body.error)throw Error('Storage operation failed');return body.result
 }
 function valid(records){
- return Array.isArray(records)&&records.length===seed.length&&records.every((r,i)=>r&&r.id===seed[i].id&&['supported','other'].includes(r.group)&&typeof r.demo==='boolean'&&Object.entries(r).every(([k,v])=>allowed.has(k)&&(k==='demo'||typeof v==='string'))&&(!r.logo||/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(r.logo))&&fields.every(([k,,type])=>type!=='url'||!r[k]||/^https?:\/\//i.test(r[k])))
+ return Array.isArray(records)&&records.length===seed.length&&records.every((r,i)=>r&&r.id===seed[i].id&&['supported','other','none'].includes(r.group)&&typeof r.demo==='boolean'&&Object.entries(r).every(([k,v])=>allowed.has(k)&&(k==='showTag'?typeof v==='boolean':k==='demo'||typeof v==='string'))&&(!r.logo||/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(r.logo))&&fields.every(([k,,type])=>type!=='url'||!r[k]||/^https?:\/\//i.test(r[k])))
 }
 const documentLogos=require('./document-logos.json');
 async function read(){
